@@ -1,0 +1,13 @@
+{
+  "name": "tablet-os",
+  "version": "0.1.0",
+  "description": "T-1: An embodied agent tablet OS simulator with a floating ASCII face, voice, drawing canvas, and multimodal Gemini screen tools.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

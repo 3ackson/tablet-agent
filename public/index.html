@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>T-1</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="desk" id="desk">
+    <div class="tablet-chassis" id="tablet-chassis" data-orientation="landscape">
+      <!-- Minimal Hardware Edge -->
+      <div class="chassis-edge-top" aria-label="Hardware controls">
+        <div class="chassis-brand">
+          <span class="status-led" id="hardware-led" data-state="idle"></span>
+          <span class="engraving">T-1</span>
+        </div>
+        <div class="chassis-speaker" aria-hidden="true"></div>
+        <div class="chassis-buttons">
+          <button class="hw-btn" id="btn-fullscreen" title="Fullscreen">FULL</button>
+          <button class="hw-btn" id="btn-settings" title="Settings">•••</button>
+        </div>
+      </div>
+
+      <!-- The Tablet Display Surface -->
+      <main class="tablet-screen" id="tablet-screen">
+        <!-- Whisper-quiet corner controls -->
+        <div class="os-corner-left">
+          <span class="os-state" id="os-state" data-state="idle"></span>
+        </div>
+        <div class="os-corner-right">
+          <div class="widget-drawer" id="widget-drawer" hidden>
+            <button type="button" class="os-ghost-btn" id="btn-widgets" aria-expanded="false" aria-haspopup="menu" title="Past widgets">TOOLS</button>
+            <div class="widget-menu" id="widget-menu" role="menu" hidden></div>
+          </div>
+          <button class="os-ghost-btn" id="btn-clear-all" title="Clear screen" hidden>CLEAR</button>
+          <button class="os-ghost-btn mobile-only" id="btn-settings-mobile" title="Settings">•••</button>
+        </div>
+
+        <!-- Layer 1: Full-surface Drawing Canvas -->
+        <canvas id="ink-canvas" class="ink-canvas" aria-label="Drawing surface"></canvas>
+
+        <!-- Layer 2: Spatial Communication Cards -->
+        <section id="stage-cards" class="stage-cards" aria-label="Agent screen artifacts"></section>
+
+        <!-- Layer 3: Autonomous Floating ASCII Face -->
+        <div id="agent-face-entity" class="agent-face-entity" role="button" tabindex="0" aria-label="T-1 Agent Face">
+          <div class="face-ring" id="face-ring"></div>
+          <div class="face-glyph" id="face-glyph">(._.)</div>
+          <div class="face-thoughts" id="face-thoughts" aria-live="polite"></div>
+        </div>
+
+        <!-- Subtle Spoken Caption -->
+        <div class="caption-bar" id="caption-bar" hidden>
+          <p class="caption-text" id="caption-text"></p>
+        </div>
+
+        <!-- Drag-and-drop Overlay -->
+        <div class="drop-overlay" id="drop-overlay" hidden>
+          <span>DROP ONTO SURFACE</span>
+        </div>
+
+        <!-- Live Voice Transcript Pill -->
+        <div class="voice-transcript" id="voice-transcript" hidden>
+          <span class="rec-dot"></span>
+          <span id="voice-transcript-text">Listening...</span>
+        </div>
+
+        <!-- Single Slim Floating Pill Dock -->
+        <footer class="os-dock" id="os-dock">
+          <form class="dock-pill" id="comm-form">
+            <div class="pen-cluster" role="toolbar" aria-label="Pen">
+              <button type="button" class="dot-btn is-active" data-tool="pen" data-color="#1a1a18" title="Ink">
+                <span class="swatch" style="background:#1a1a18"></span>
+              </button>
+              <button type="button" class="dot-btn" data-tool="pen" data-color="#ff5a1f" title="Signal Orange">
+                <span class="swatch" style="background:#ff5a1f"></span>
+              </button>
+              <button type="button" class="dot-btn" data-tool="eraser" title="Eraser">
+                <span class="swatch swatch-eraser"></span>
+              </button>
+              <button type="button" class="ghost-action" id="btn-undo-ink" title="Undo stroke" hidden>↶</button>
+            </div>
+
+            <span class="dock-sep" aria-hidden="true"></span>
+
+            <input
+              type="text"
+              id="comm-input"
+              class="comm-input"
+              placeholder="What would you like to do?"
+              autocomplete="off"
+              spellcheck="false"
+            >
+
+            <button type="button" class="mic-btn" id="btn-mic" title="Talk (Click or hold Spacebar)">
+              <span class="mic-core"></span>
+            </button>
+          </form>
+        </footer>
+
+        <!-- Settings Modal Overlay -->
+        <div class="modal-backdrop" id="settings-modal" hidden>
+          <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+            <div class="modal-header">
+              <h2 id="settings-title">T-1 // SETUP</h2>
+              <button class="card-close" id="btn-settings-close" aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-body">
+              <div class="field field-row">
+                <label>CONNECTION</label>
+                <span class="os-mode" id="os-mode">DEMO</span>
+              </div>
+              <div class="field field-row">
+                <label for="check-auto-voice">SPEAK REPLIES ALOUD</label>
+                <input type="checkbox" id="check-auto-voice" checked>
+              </div>
+              <div class="field field-row">
+                <label for="check-auto-see">AUTO-SEE HANDWRITING</label>
+                <input type="checkbox" id="check-auto-see" checked>
+              </div>
+              <div class="field field-row">
+                <label>ORIENTATION</label>
+                <button type="button" class="btn-secondary btn-compact" id="btn-orientation">ROTATE</button>
+              </div>
+              <div class="field">
+                <label for="input-api-key">GEMINI API KEY (LOCAL ONLY)</label>
+                <input type="password" id="input-api-key" placeholder="AIza... (aistudio.google.com/apikey)">
+                <p class="field-hint" id="server-key-hint">Stays on your machine (browser localStorage or .env). Enables live voice, sketch-to-app vision, web fetch, and code execution.</p>
+              </div>
+              <div class="field">
+                <label for="select-agent-model">AGENT MODEL</label>
+                <select id="select-agent-model">
+                  <option value="gemini-4-neon">gemini-4-neon (Smart + Multimodal)</option>
+                  <option value="gemini-4-hydrogen">gemini-4-hydrogen (Fast + Agentic)</option>
+                  <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+                  <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="select-live-model">LIVE VOICE MODEL</label>
+                <select id="select-live-model">
+                  <option value="auto">Auto (Best available for your key)</option>
+                  <option value="gemini-2.5-flash-native-audio-preview-12-2025">gemini-2.5-flash-native-audio-preview-12-2025</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="select-voice">LIVE VOICE</label>
+                <select id="select-voice">
+                  <option value="Aoede">Aoede (Warm)</option>
+                  <option value="Puck">Puck (Upbeat)</option>
+                  <option value="Kore">Kore (Clear)</option>
+                  <option value="Fenrir">Fenrir (Deep)</option>
+                  <option value="Charon">Charon (Calm)</option>
+                </select>
+              </div>
+              <div class="modal-actions">
+                <button type="button" class="btn-secondary" id="btn-clear-history">RESET</button>
+                <button type="button" class="btn-primary" id="btn-save-settings">DONE</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="/js/app.mjs"></script>
+</body>
+</html>
